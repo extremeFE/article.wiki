@@ -86,4 +86,61 @@ GitHub에 비교할 수 있는 작은 [데모](https://jakearchibald.github.io/s
 
 iframe을 통해 컨텐츠를 스트리밍 하면 컨텐츠가 **1.5초 빨리 표시**된다. 또한 아바타(데모 좌측에 위치한 이미지)는 0.5초 더 빨리 로드를 완료한다.(스트리밍은 브라우저가 이전에 검색한 것을 의미하므로 컨텐츠와 병렬로 다운로드 할 수 있음)
 
-위의 내용은 서버가 HTML을 제공하고 GitHub에서 동작한다. 그러나 
+위의 내용은 서버가 HTML을 제공하기 때문에 GitHub에서 동작한다. 그러나 DOM 자체의 표현을 관리하고자 하는 프레임워크를 사용한다면 아마도 어려움에 처하게 될 것이다. 이 경우에는 덜 좋은 대안이 있다.
+
+### 줄 바꿈으로 구분된 JSON (newline-delimited JSON)
+
+많은 사이트가 JSON으로 동적 업데이트를 제공한다. 유감스럽게도 JSON은 스트리밍 친화적인 형식이 아니다. 스트리밍 JSON 파서가 있지만, 사용하기 쉽지 않다.
+
+따라서 JSON 덩어리를 전달하는 대신
+
+```javascript
+{
+  "Comments": [
+    {"author": "Alex", "body": "…"},
+    {"author": "Jake", "body": "…"}
+  ]
+}
+```
+
+각 라인 별로 JSON 객체를 전달한다.
+
+```javascript
+{"author": "Alex", "body": "…"}
+{"author": "Jake", "body": "…"}
+```
+
+이를 "줄 바꿈으로 구분된 JSON(newline-delimited JSON)"이라고 하며 일종의 표준이 있다. 위의 줄 바꿈으로 구분된 JSON 파서를 작성하는 것이 JSON 객체를 사용하는 것 보다 훨씬 간단하다. 2017년 언젠가에는 이를 일련의 구성 가능한 변형 스트림으로 표현할 수 있다.
+```javascript
+const response = await fetch('comments.ndjson');
+const comments = response.body
+  // From bytes to text:
+  .pipeThrough(new TextDecoder())
+  // Buffer until newlines:
+  .pipeThrough(splitStream('\n'))
+  // Parse chunks as JSON:
+  .pipeThrough(parseJSON());
+
+for await (const comment of comments) {
+  // Process each comment and add it to the page:
+  // (via whatever template or VDOM you're using)
+  addCommentToPage(comment);
+}
+```
+여기서 `splitStream`과 `parseJSON`은 [재사용 가능한 변환 스트림](https://gist.github.com/jakearchibald/c2052ef298459355963b8cfb79c71d1c)이다. 그러나 그동안에는 브라우저 호환성을 극대화 하기 위해 [XHR을 조작해](https://github.com/jakearchibald/streaming-html/blob/master/xhr-ndjson.js) 사용할 수 있다.
+
+반복되는 얘기지만, 두 가지를 비교할 수 있는 데모를 만들었고 여기에 3G 결과가 있다.
+![image](https://github.nhnent.com/storage/user/429/files/33d69aaa-d656-11e6-9236-49ab565e22db)
+[**원시 테스트 데이터**](https://www.webpagetest.org/video/compare.php?tests=161206_N2_FJG-r,161206_JP_FPV-r:5-c:0)
+
+보통 JSON과 비교하여 ND-JSON은 iframe 사용 만큼 빠르지는 않지만 1.5초 빨리 컨텐츠를 가져온다. 엘리먼트를 만들기 전에 JSON 객체를 기다려야 하는데 JSON객체가 큰 경우에는 스트리밍이 중단될 수 있다.
+
+### 성급하게 SPA(Single Page App)를 적용하지 말자
+
+앞서 언급했듯이 GitHub는 성능 문제를 만드는데 많은 코드를 작성했다. 클라이언트에서 탐색을 다시 구현하는 것은 어려운 일이며 페이지의 상당 부분을 변경하는 경우에는 가치가 없을 수 도 있다.
+
+성능 개선을 위한 지금까지의 노력을 [단순한 브라우저 탐색](https://jakearchibald.github.io/streaming-html/)과 비교한다면,
+![image](https://github.nhnent.com/storage/user/429/files/603d125c-d658-11e6-9d89-33a58d30569e)
+[**원시 테스트 데이터**](https://www.webpagetest.org/video/compare.php?tests=161206_N2_FJG-r,161206_JP_FPV-r:5-c:0)
+
+서버 렌더링 페이지에 대한 단순한 자바스크립트 없는 브라우저 탐색은 대충봐도 빠르다. 테스트 페이지는 댓글 목록을 제외하고는 정말 간단하다. 페이지간에 반복되는 복잡한 컨텐츠가 많은 경우(기본적으로는 끔찍한 광고 스크립트를 의미함) 이득이 다를 수 있어도 항상 테스트 해야한다! 많은 코드 작성으로 아주 적은 이점을 언을 수도 있겠지만 되려 더 느려질 수 도 있다.
