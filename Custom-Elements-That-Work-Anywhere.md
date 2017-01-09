@@ -142,8 +142,6 @@ set checked(val) {
 
 이렇게 하는 경우 이벤트에 대한 외부 리스너가 있으면 프로퍼티를 업데이트 하는 무한 루프가 발생할 수 있다. 네이티브 엘리먼트를 다시 살펴보면 클릭, 입력, 로드 등의 외부 요소가 작용 할 때만 이벤트가 발생한다. 따라서 공유 속성이 설정되었을 때 `checked-changed`를 보내지 않고 대신 누군가가 체크박스를 클릭 할 때만 변경한다.
 
-Also note that special care should be taken when working with events to prevent leaking too much information to the outside world. In general, don’t bubble events unless they are semantically meaningful. For example, changed is not a very semantically meaningful event, whereas document-opened would be. Non-semantic events can leak up and another element may accidentally handle them. Plus it makes things less explicit. Colocating the event dispatcher, and the element handling it makes relationships easier to grok. By default, custom events won't bubble out of shadow roots without the composed: true flag set, so Custom Elements using Shadow DOM are default encapsulated w/ custom events.
-
 또한 외부 세계에 너무 많은 정보가 유출되지 않도록 이벤트와 협력 할 때는 특별히 주의를 기울여야 한다. **일반적으로 의미론적으로 의미 있는(semantically meaningful) 경우가 아니라면 이벤트를 버블링 하면 안된다**. 예를 들어 변경된 내용은 의미론적으로 의미있는 이벤트가 아니지만 문서가 열리는 이벤트는 의미가 있다. 비의미론적(Non-semantic) 이벤트는 새어나갈 수 가 있고 다른 엘리먼트는 우연히 그것을 처리할 수 있다. 게다가 상황을 덜 명확하게 만든다.
 이벤트 디스패처를 배치하고 엘리먼트를 다루면 쉬운 관계를 만들 수 있다. 기본적으로 커스텀 이벤트는 `compose: true` 플래그가 없는 그림자 루트 밖으로 버블링 되지 않으므로, 그림자 DOM을 사용하는 커스텀 엘리먼트는 기본적으로 커스텀 이벤트로 캡슐화 된다.
 
