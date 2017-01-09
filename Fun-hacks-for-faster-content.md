@@ -38,7 +38,7 @@ GitHub의 클라이언트측의 렌더링의 경우 이 작업을 느리게 하�
 
 ### iframe과 document.write을 사용하여 성능 개선하기
 
-컨텐츠를 빠르게 하는 핵은 `<iframe>`과 관련이 있으며 `<iframe>`과 `document.write()`를 사용하여 페이지에 콘텐츠를 스트리밍 할 수 있다.
+컨텐츠를 빠르게 하는 핵은 `<iframe>`과 관련이 있으며 `<iframe>`과 `document.write()`를 사용하여 페이지에 컨텐츠를 스트리밍 할 수 있다.
 ```javascript
 // Create an iframe:
 const iframe = document.createElement('iframe');
