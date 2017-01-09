@@ -17,18 +17,17 @@ https://jakearchibald.com/2016/fun-hacks-faster-content/?utm_source=frontendfocu
 이것은 구식 브라우저에서 부터 동작했던 훌륭한 기능이지만 개발자로서 종종 멀리했다. 대부분의 로딩 타임 성능에 대한 조언은 "있는 그대로 보여줘라" 이다.
 사용자에게 어떤 것을 보여줄 때에는 모든 것이 준비될 때 까지 기다리면 안된다.
 
-GitHub는 성능을 고려해 페이지를 서버 렌더링 한다. 그러나 동일한 탭에서 탐색하는 경우 자바스크립트를 사용하여 완전히 재구현 된다. 다음과 같이 ...
+GitHub는 성능을 고려해 페이지를 서버 렌더링 한다. 그러나 동일한 탭에서 탐색하는 경우 자바스크립트를 사용하여 다음과 같이 완전히 재구현 한다.
 
 ```javascript
-// …lots of code to reimplement browser navigation…
+// ...브라우저 탐색을 다시 구현하는 많은 코드들...
 const response = await fetch('page-data.inc');
 const html = await response.text();
 document.querySelector('.content').innerHTML = html;
-// …loads more code to reimplement browser navigation…
+// ...브라우저 탐색을 재구현 하기 위해 더 많은 코드를 로드...
 ```
 
-이렇게 하면 `page-data.inc`가 모두 다운로드 되기 전에 규칙이 깨지게 된다.
-
+이경우 `page-data.inc`가 다운로드 되어야만 다음을 진행할 수 있다.
 서버에서 렌더링된 버전은 이런 식으로 컨텐츠를 쌓아두지 않고 스트림을 하고 더 빠르게 만든다.
 GitHub의 클라이언트측의 렌더링의 경우 이 작업을 느리게 하기 위해 많은 자바스크립트로 작성되었다.
 
