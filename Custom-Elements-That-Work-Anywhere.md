@@ -50,7 +50,7 @@ class CustomMenu extends HTMLElement {
 
 이 패턴은 프레임워크와의 상호 운용성에 대해 생각할 때 특히 중요하다. Angular2에서는 다음 코드를 고려해야한다.
 
-```html
+```xml
 <custom-checkbox [checked]="item.inShoppingCart"></custom-checkbox>
 ```
 
@@ -59,6 +59,87 @@ class CustomMenu extends HTMLElement {
 ```javascript
 customCheckbox.checked = item.inShoppingCart;
 ```
->참고: "Angular2"는 애트리뷰트에 바인딩하는 특수 구문을 제공하지만 프로퍼티 바인딩을 선호한다
+> 참고: "Angular2"는 [애트리뷰트에 바인딩](https://angular.io/docs/ts/latest/guide/template-syntax.html#!#other-bindings)하는 특수 구문을 제공하지만 프로퍼티 바인딩을 선호한다
 
-프레임워크가 애트리뷰트 보다 프로퍼티에 설정하는 것을 선호하는 이유 중 하나는 애트리뷰트가 문자열 값만 전달할 수 있는 반면 많은 프레임워크는 배열이나 객체와 같이 더 복잡한 데이터를 전달해야 하기 때문이다. 애트리뷰트로 복잡한 데이터를 전달하려면 데이터를 JSON 문자열로 직렬화한 후 애트리뷰트에 값을 설정한 다음 다른쪽에서 JSON을 파싱하여 다시 객체로 변환해야 한다. 모든 것에 프로퍼티를 사용하면 이러한 추가 작업을 피할 수 있다. 이것은 또한 애트리뷰트와 같은 것으로 부터 
+프레임워크가 애트리뷰트 보다 프로퍼티에 설정하는 것을 선호하는 이유 중 하나는 애트리뷰트가 문자열 값만 전달할 수 있는 반면 많은 프레임워크는 배열이나 객체와 같이 더 복잡한 데이터를 전달해야 하기 때문이다. 애트리뷰트로 복잡한 데이터를 전달하려면 데이터를 JSON 문자열로 직렬화한 후 애트리뷰트에 값을 설정한 다음 다른쪽에서 JSON을 파싱하여 다시 객체로 변환해야 한다. 모든 것에 프로퍼티를 사용하면 이러한 추가 작업을 피할 수 있다. 이것은 또한 애트리뷰트에서 또 다른 애트리뷰트로 데이터를 선언적으로 직렬화/비직렬화 하는 표준 기반 방식의 필요성을 강조한다. 오늘날 라이브러리는 이러한 한계를 JSX나 데이터 바인딩을 통해 해결해야하지만 복잡한 데이터를 선언적으로 전달하는 방법에 합의하면 플랫폼에 큰 도움이 된다.
+
+### 이벤트를 통한 데이터 출력
+
+이 만트라(mastra, 주문)를 기억하자: "애트리뷰트와 프로퍼티를 통한 데이터, 이벤트를 통한 데이터 출력"
+
+![](https://cdn-images-1.medium.com/max/800/0*1vlrGvNh2RwhgRlh.png)
+
+우리는 이미 엘리먼트로 데이터를 가져오는 방법을 다뤘다. 이제 바깥 세상에 우리 상태가 바뀌었다고 이야기 하는 방법에 대해 이야기 하겠다.
+
+DOM은 [CustomEvent 생성자](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent/CustomEvent) 형태로 이벤트를 전달하기 위한 쉬운 메커니즘을 제공한다. 사용자 정의 체크박스를 작성하고 사용자가 이를 클릭하는 경우, 체크된 상태가 변경 되었음을 바깥 세상에 알리는 것이 적절하다.
+
+```javascript
+class CustomCheckbox extends HTMLElement {  
+  connectedCallback() {
+    this.addEventListener(‘click’, this.onClick);
+  }
+  onClick(e) {
+    // This should trigger a setter which updates the DOM
+    this.checked = !this.checked;
+    this.dispatchEvent(new CustomEvent(‘checked-changed’, {
+      detail: { checked: this.checked }, bubbles: false
+    }));
+  }
+}
+```
+
+프레임워크에는 이미 DOM 이벤트를 수신하기 위한 기본 제공 메커니즘이 있으므로 이 패턴을 사용하는 경우 컴포넌트로 작업할 수 있어야 한다. 예를 들어, React에서 이 체크 변경에 응답하기 위해 다음 코드와 같이 할 수 있다.
+
+```javascript
+class SignUp extends React.Component {  
+  componentDidMount() {
+    this.refs['signup'].addEventListener(
+        'check-changed', this.onCheckChanged.bind(this)
+    );
+  }
+  onCheckChanged(e) {
+    /* Notify the outside world via callback or Redux */
+  }
+  render() {
+    return (
+      <div>
+        <span>Join Our Newsletter!</span>
+        <custom-checkbox
+            ref="signup"
+            checked={this.props.user.hasJoined}>
+        </custom-checkbox>
+      </div>
+    );
+  }
+}
+```
+
+> 참고: [GitHub에서](https://github.com/facebook/react/issues/7901) 웹 컴포넌트와 React 간의 이벤트 처리기 상호 운용성 향상에 대한 지속적인 토론이 있다. 이 문제가 해결 될 때 까지 [`webcomponents/react-integration`](https://github.com/webcomponents/react-integration)같은 라이브러리를 사용하여 상호 운용성 문제를 원활하게 처리할 수 있다.
+
+Angular2에서는
+
+```xml
+<span>Join Our Newsletter</span>  
+<custom-checkbox  
+    [checked]="user.hasJoined"
+    (check-changed)=”user.hasJoined=$event.detail.checked”>
+</custom-checkbox>
+```
+
+핵심은 우리가 바깥 세상에 우리 국가가 바뀌었다고 말하고 있다는 것이다. 하향식, 단방향 데이터 흐름 시스템의 경우 이는 모델과 일치하지 않는 변경사항을 되돌릴 수 있는 기회를 제공 하므로 중요하다. 예를 들어, React는 기본 `<input type="checkbox">` 엘리먼트에서 변경 이벤트를 수신하고, React의 내부 모델과 일치하지 않으면 변경 사항을 되돌린다. 커스텀 엘리먼트가 이 시스템에 맞는지 확인하는 것은 궁극적으로 전체 생태계에서 더 많은 사람들이 공유할 수 있음을 의미한다.
+
+최근에 이 패턴을 보여주었을 때 어떤 사람이 프로퍼티 설정자 내부에서 이벤트를 전달하는 것이 더 좋은지에 대해 물었다. 예를 들어
+
+```javascript
+set checked(val) {  
+  this._checked = val;
+  /* do any other updates we need */
+  this.dispatchEvent(new CustomEvent(‘check-changed’, {
+      detail: checked: val
+  }));
+}
+```
+
+이렇게 하는 경우 이벤트에 대한 외부 리스너가 있으면 프로퍼티를 업데이트 하는 무한 루프가 발생할 수 있다. 네이티브 엘리먼트를 다시 살펴보면, 
+일부 이벤트가 엘리먼트에 작용할 때만 이벤트가 전달되는 것 처럼 보인다(예: 클릭한 것, 입력한 것, 로드된 것 등). 따라서 `public` 프로퍼티가 설정
+이벤트가 전달되는 것은
