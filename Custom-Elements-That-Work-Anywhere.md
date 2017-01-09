@@ -172,7 +172,7 @@ DOM을 관리하는 프레임워크와 라이브러리에는 컴포넌트를 렌
 
 반면에 커스텀 엘리먼트는 HTML 파서에 의해 트리거 된 라이브 사이클 콜백에 대한 응답으로 DOM을 렌더링 한다. 즉, 라이브러리의 DOM 스냅샷 기능 외에서 작동할 수 있다. 커스텀 엘리먼트가 업그레이드되고 자체 DOM이 렌더링되고 라이브러리가 비교 대상이 되는 스냅샷과 일치하지 않기 때문에 동기화 문제가 발생할 수 있다.
 
-[쉐도우 DOM](https://developers.google.com/web/fundamentals/getting-started/primers/shadowdom)은 커스텀 이벤트와 라이브러리가 와이어를 교차하지 않도록 보호하는 방법을 제공한다. 이는 기본적으로 커스텀 이벤트가 자체 비공개 영역으로 처리할 수 있는 자체 포함 트리인 쉐도우 루트를 작성하여 페이지의 나머지 부분에서 내부 DOM 상태를 가려낸다. 매일같이 다루는 네이티브 엘리먼트 중 많은 부분(input, video, etc)은 쉐도우 DOM을 사용하여 내부 구조를 캡슐화한다.
+[쉐도우 DOM](https://developers.google.com/web/fundamentals/getting-started/primers/shadowdom)은 커스텀 이벤트와 라이브러리가 복잡하게 얽히지 않도록 보호하는 방법을 제공한다. 이는 기본적으로 커스텀 이벤트가 자체 비공개 영역으로 처리할 수 있는 자체 포함 트리인 쉐도우 루트를 작성하여 페이지의 나머지 부분에서 내부 DOM 상태를 가려낸다. 매일같이 다루는 네이티브 엘리먼트 중 많은 부분(input, video, etc)은 쉐도우 DOM을 사용하여 내부 구조를 캡슐화한다.
 
 ![](https://cdn-images-1.medium.com/max/800/0*Y6T-ArphscSOsDnw.png)
 
