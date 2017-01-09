@@ -18,5 +18,47 @@ Safari Tech Preview 17에서는 이제 "어디에서나 사용할 수 있는" �
 ![](https://cdn-images-1.medium.com/max/800/0*_KQLuPH0n6lYbood.gif)
 
 
+텍스트 `input`에 `value` 애트리뷰트를 설정한 다음 새로운 구문을 입력하는 경우에도 마찬가지다. `getAttribute('value')`를 호출하면 원본(진부한) 애트리뷰트 `value`가 생성된다. 그러나 `.value` 프로퍼티로 요청하는 경우 올바른 결과가 생성된다. 즉, **애트리뷰트는 초기 구성에 유용하고 프로퍼티는 상태를 반영하는데 적합하다**. 이것은 몇가지 요점으로 이어진다.
 
+* 엘리먼트의 상태틑 항상 프로퍼티에 의해 결정될 수 있어야 하며 프로퍼티가 설정된 순서와는 관련이 없다.
+* 노출된 모든 애트리뷰트에는 해당하는 프로퍼티가 있어야 한다.
+* 애트리뷰트 업데이트에는 해당 프로퍼티 변경을 반영해야 한다.
+* 프로퍼티 업데이트는 스타일이나 접근 가능성에 도움이 되는 경우에만 애트리뷰트에 반영되어야 한다.(예: 역할 프로퍼티 설정이 ARIA 역할 애트리뷰트에 반영되는 API를 노출 한 경우) 프로퍼티가 해당 애트리뷰트를 설정하고 `attributeChangedCallback`을 사용하는 경우 무한 루프를 방지하기 위해 보호 장치를 추가해야 한다.
 
+다음 예제 엘리먼트는 위의 패턴을 따르는 `selected` 애트리뷰트/프로퍼티로 이루어진 `CustomMenu`다.
+
+```javascript
+class CustomMenu extends HTMLElement {  
+  static get observedAttributes() {
+    return ['selected'];
+  }
+  // Called anytime the 'selected' attribute is changed
+  attributeChangedCallback(attrName, oldVal, newVal) {
+    this[attrName] = newVal;
+  }
+  // Takes a numeric index value
+  set selected(idx) {
+    if (this._selected === idx) return;
+    this._selected = idx;
+    /* Update the DOM as necessary */
+  }
+  get selected() {
+    return this._selected;
+  }
+}
+```
+
+이 패턴은 프레임워크와의 상호 운용성에 대해 생각할 때 특히 중요하다. Angular2에서는 다음 코드를 고려해야한다.
+
+```html
+<custom-checkbox [checked]="item.inShoppingCart"></custom-checkbox>
+```
+
+이 예제는 엘리먼트의 체크된 상태를 모델값(이 경우 `item` 객체의 `inShoppingCart` 속성)과 같게 설정하는 단방향 데이터 바인딩이다. 여기에서는 애트리뷰트로 동작하는 것 처럼 보이지만 실제로는 Angular2가 엘리먼트에 프로퍼티를 설정하고 있다. 위의 코드는 기능적으로 다음과 같다.
+
+```javascript
+customCheckbox.checked = item.inShoppingCart;
+```
+>참고: "Angular2"는 애트리뷰트에 바인딩하는 특수 구문을 제공하지만 프로퍼티 바인딩을 선호한다
+
+프레임워크가 애트리뷰트 보다 프로퍼티에 설정하는 것을 선호하는 이유 중 하나는 애트리뷰트가 문자열 값만 전달할 수 있는 반면 많은 프레임워크는 배열이나 객체와 같이 더 복잡한 데이터를 전달해야 하기 때문이다. 애트리뷰트로 복잡한 데이터를 전달하려면 데이터를 JSON 문자열로 직렬화한 후 애트리뷰트에 값을 설정한 다음 다른쪽에서 JSON을 파싱하여 다시 객체로 변환해야 한다. 모든 것에 프로퍼티를 사용하면 이러한 추가 작업을 피할 수 있다. 이것은 또한 애트리뷰트와 같은 것으로 부터 
