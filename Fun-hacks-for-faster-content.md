@@ -76,7 +76,7 @@ iframe.src = '';
 
 또한 이 기술은 `innerHTML`보다 표준 페이지 로딩 파서에 훨씬 더 가깝게 HTML을 처리한다.
 
-이제는 서버에서 HTML 컨텐츠를 스트림 하고 각 부분이 도착할 때 `iframe.contentDocument.write()`를 호출하면 된다. 스트리밍은 `fetch()`를 사용하는 것이 정말 효율적이지만 사파리(Safari) 지원을 위해 XHR을 조작하여 사용할 것이다.
+이제는 서버에서 HTML 컨텐츠를 스트림 하고 각 부분이 도착할 때 `iframe.contentDocument.write()`를 호출하면 된다. 스트리밍은 `fetch()`를 사용하는 것이 정말 효율적이지만 사파리(Safari) 지원을 위해 [XHR을 조작](https://github.com/jakearchibald/streaming-html/blob/master/streaming-iframe.js)하여 사용할 것이다.
 
 GitHub에 비교할 수 있는 작은 [데모](https://jakearchibald.github.io/streaming-html/)를 만들었으며, 여기에 3G 연결을 기반으로 한 결과가 있다.
 
@@ -89,7 +89,7 @@ iframe을 통해 컨텐츠를 스트리밍 하면 컨텐츠가 **1.5초 빨리 �
 
 ### 줄 바꿈으로 구분된 JSON (newline-delimited JSON)
 
-많은 사이트가 JSON으로 동적 업데이트를 제공한다. 유감스럽게도 JSON은 스트리밍 친화적인 형식이 아니다. 스트리밍 JSON 파서가 있지만, 사용하기 쉽지 않다.
+많은 사이트가 JSON으로 동적 업데이트를 제공한다. 유감스럽게도 JSON은 스트리밍 친화적인 형식이 아니다. [스트리밍 JSON 파서가](https://github.com/creationix/jsonparse) 있지만, 사용하기 쉽지 않다.
 
 따라서 JSON 덩어리를 전달하는 대신
 
@@ -109,7 +109,7 @@ iframe을 통해 컨텐츠를 스트리밍 하면 컨텐츠가 **1.5초 빨리 �
 {"author": "Jake", "body": "…"}
 ```
 
-이를 "줄 바꿈으로 구분된 JSON(newline-delimited JSON)"이라고 하며 일종의 표준이 있다. 위의 줄 바꿈으로 구분된 JSON 파서를 작성하는 것이 JSON 객체를 사용하는 것 보다 훨씬 간단하다. 2017년 언젠가에는 이를 일련의 구성 가능한 변형 스트림으로 표현할 수 있을 것이다.
+이를 "줄 바꿈으로 구분된 JSON(newline-delimited JSON)"이라고 하며 [일종의 표준](http://specs.okfnlabs.org/ndjson/)이 있다. 위의 줄 바꿈으로 구분된 JSON 파서를 작성하는 것이 JSON 객체를 사용하는 것 보다 훨씬 간단하다. 2017년 언젠가에는 이를 일련의 구성 가능한 변형 스트림으로 표현할 수 있을 것이다.
 ```javascript
 const response = await fetch('comments.ndjson');
 const comments = response.body
@@ -128,7 +128,7 @@ for await (const comment of comments) {
 ```
 여기서 `splitStream`과 `parseJSON`은 [재사용 가능한 변환 스트림](https://gist.github.com/jakearchibald/c2052ef298459355963b8cfb79c71d1c)이다. 그러나 그동안에는 브라우저 호환성을 극대화 하기 위해 [XHR을 조작해](https://github.com/jakearchibald/streaming-html/blob/master/xhr-ndjson.js) 사용할 수 있다.
 
-반복되는 얘기지만, 두 가지를 비교할 수 있는 데모를 만들었고 여기에 3G 결과가 있다.
+반복되는 얘기지만, 두 가지를 비교할 수 있는 [데모](https://jakearchibald.github.io/streaming-html/)를 만들었고 여기에 3G 결과가 있다.
 ![33d69aaa-d656-11e6-9236-49ab565e22db](https://cloud.githubusercontent.com/assets/2888775/21755735/99ccf4d0-d65b-11e6-8998-bef785652bc6.png)
 [**원시 테스트 데이터**](https://www.webpagetest.org/video/compare.php?tests=161206_N2_FJG-r,161206_JP_FPV-r:5-c:0)
 
