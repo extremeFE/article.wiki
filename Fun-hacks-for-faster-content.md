@@ -84,4 +84,6 @@ GitHub에 비교할 수 있는 작은 [데모](https://jakearchibald.github.io/s
 ![image](https://cloud.githubusercontent.com/assets/2888775/21754691/8a51773c-d648-11e6-8188-35fce32c4d53.png)
 [**원시 테스트 데이터**](https://www.webpagetest.org/video/compare.php?tests=161206_N2_FJG-r,161206_JP_FPV-r:5-c:0)
 
-iframe을 통해 컨텐츠를 스트리밍 하면 컨텐츠가 **1.5초 빨리 표시**된다. 또한 아바타는 0.5초 더 빨리 로드를 완료한다 - 스트리밍은 브라우저가 이전에 알아 낸 것을 
+iframe을 통해 컨텐츠를 스트리밍 하면 컨텐츠가 **1.5초 빨리 표시**된다. 또한 아바타(데모 좌측에 위치한 이미지)는 0.5초 더 빨리 로드를 완료한다.(스트리밍은 브라우저가 이전에 검색한 것을 의미하므로 컨텐츠와 병렬로 다운로드 할 수 있음)
+
+위의 내용은 서버가 HTML을 제공하고 GitHub에서 동작한다. 그러나 
