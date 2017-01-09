@@ -1,7 +1,7 @@
 https://medium.freecodecamp.com/javascript-is-turing-complete-explained-41a34287d263#.m045so6fq
 
 ![](https://cdn-images-1.medium.com/max/800/1*u__iwCIORZT5-m_zdiucgA.png)
-## "자바스크립트는 튜링 컴플리트다"에 대한 설명
+## 자바스크립트는 튜링 컴플리트다
 
 자바스크립트에서 함수형 프로그래밍을 배우기 시작하면 람다 미적분(lambda calculus), 튜링 머신(Turing machine), 튜링 컴플리트(Turing complete) 그리고 어떻게든 "자바스크립트는 튜링 컴플리트다"라는 말을 듣게 될 것이다.
 > 역주) 튜링 컴플리트란 튜링 머신과 동등한 계산 능력을 가진 프로그래밍 언어 또는 프로그래밍 가능 장치를 말한다.
