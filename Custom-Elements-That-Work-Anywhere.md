@@ -128,7 +128,7 @@ Angular2에서는
 
 핵심은 우리가 바깥 세상에 우리 국가가 바뀌었다고 말하고 있다는 것이다. 하향식, 단방향 데이터 흐름 시스템의 경우 이는 모델과 일치하지 않는 변경사항을 되돌릴 수 있는 기회를 제공 하므로 중요하다. 예를 들어, React는 기본 `<input type="checkbox">` 엘리먼트에서 변경 이벤트를 수신하고, React의 내부 모델과 일치하지 않으면 변경 사항을 되돌린다. 커스텀 엘리먼트가 이 시스템에 맞는지 확인하는 것은 궁극적으로 전체 생태계에서 더 많은 사람들이 공유할 수 있음을 의미한다.
 
-최근에 이 패턴을 보여주었을 때 어떤 사람이 프로퍼티 설정자 내부에서 이벤트를 전달하는 것이 더 좋은지에 대해 물었다. 예를 들어
+최근에 이 패턴을 보여주었을 때 누군가 프로퍼티 설정자 내부에서 이벤트를 전달하는 것이 더 좋은지에 대해 물었다. 예를 들어
 
 ```javascript
 set checked(val) {  
@@ -141,5 +141,93 @@ set checked(val) {
 ```
 
 이렇게 하는 경우 이벤트에 대한 외부 리스너가 있으면 프로퍼티를 업데이트 하는 무한 루프가 발생할 수 있다. 네이티브 엘리먼트를 다시 살펴보면, 
-일부 이벤트가 엘리먼트에 작용할 때만 이벤트가 전달되는 것 처럼 보인다(예: 클릭한 것, 입력한 것, 로드된 것 등). 따라서 `public` 프로퍼티가 설정
-이벤트가 전달되는 것은
+일부 이벤트가 엘리먼트에 작용할 때만 이벤트가 전달되는 것 처럼 보인다(예: 클릭한 것, 입력한 것, 로드된 것 등). 따라서 `public` 속성이 설정되었을 때 `checked-changed`를 보내지 않고 대신 누군가가 체크박스를 클릭 할 때만 변경한다.
+
+Also note that special care should be taken when working with events to prevent leaking too much information to the outside world. In general, don’t bubble events unless they are semantically meaningful. For example, changed is not a very semantically meaningful event, whereas document-opened would be. Non-semantic events can leak up and another element may accidentally handle them. Plus it makes things less explicit. Colocating the event dispatcher, and the element handling it makes relationships easier to grok. By default, custom events won't bubble out of shadow roots without the composed: true flag set, so Custom Elements using Shadow DOM are default encapsulated w/ custom events.
+
+또한 외부 세계에 너무 많은 정보가 유출되지 않도록 이벤트와 협력 할 때는 특별히 주의를 기울여야 한다. **일반적으로 의미론적으로 의미 있는 경우가 아니라면 이벤트를 버블링 하면 안된다**. 예를 들어 변경된 내용은 의미론적으로 의미있는 이벤트가 아니지만 문서가 열리는 이벤트는 의미가 있다. 비의미론적 이벤트가 발생할 수 있고 다른 엘리먼트는 우연히 그것을 처리할 수 있다. 게다가 상황을 덜 명확하게 만든다. 이벤트 관리자를 호출하고 엘리먼트를 다루는 것이 관계를 보다 쉽게 수행할 수 있게 한다.
+기본적으로 커스텀 이벤트는 `compose: true` 플래그가 없는 그림자 루트 밖으로 버블링 되지 않으므로, 그림자 DOM을 사용하는 커스텀 엘리먼트는 기본적으로 커스텀 이벤트로 캡슐화 된다.
+
+In cases where you do need to bubble events, the element that handles the event should probably call event.stopPropagation(). Unless that element also has a good reason for letting the event continue to bubble up.
+이벤트를 버블링해야 하는 경우 이벤트를 처리하는 엘리먼트가 `event.stopPropagation()`을 호출해야 한다. 그 엘리먼트가 버블을 발생시키게 하는 좋은 이유가 없는 한.
+
+### 명령형 API보다는 선언적 API를 선호해야 한다
+
+컴포넌트의 상태를 정의하는 데에는 항상 프로퍼티(또는 변경사항을 반영하는 애트리뷰트)를 사용하는 것이 좋다. 이는 해당 속성에 대한 변경 사항을 반영하지 않고 상태를 변경하고 적절한 이벤트를 전달하는 메소드를 피하는 것을 의미한다. 프로퍼티에 초첨을 맞춤으로써 선언적 방식으로 앱을 훨씬 쉽게 만들 수 있다.
+
+```javascript
+customDialog.open();
+```
+
+대신
+
+```html
+<custom-dialog opened>
+ 
+// which is the same as saying...
+customDialog.opened = true;
+```
+
+위의 예에서 앱의 상태는 HTML을 완전히 사용하는 것으로 추론 될 수 있지만 첫번째 예에서는 자바스크립트에서의 필수 설정 코드(특히 메소드 호출)가 필요하다. 선언적 버전은 React/Redux와 Angular2와 같은 시스템에 적합하다. 이런한 API는 DOM의 상태를 데이터 저장소의 상태와 일치 시키도록 적설한 애트리뷰트/프로퍼티를 전달할 수 있기 때문에 하향식 데이터 흐름 모델을 선호한다.
+
+### 그림자 DOM과의 동기화 문제 방지
+
+DOM을 관리하는 프레임워크와 라이브러리에는 컴포넌트를 렌더링 할 수 있는 시기와 DOM을 업데이트 하는 방법을 지시하는 시스템이 있는 경우가 많다. React의 가상 DOM 비교는 DOM의 스냅샷을 생성하고 컴포넌트가 상태를 업데이트 할 때마다 변경 사항을 조정하는 좋은 예다.
+
+반면에 커스텀 엘리먼트는 HTML 파서에 의해 트리거된 라이브사이클 콜백에 대한 응답으로 DOM을 렌더링 한다. 즉, 라이브러리의 DOM 스냅샷 기능 외에서 작동할 수 있다. 커스텀 엘리먼트가 업그레이드되고 자체 DOM이 렌더링되고 라이브러리가 비교 대상이 되는 스냅샷과 일치하지 않기 때문에 동기화 문제가 발생할 수 있다.
+
+[그림자 DOM](https://developers.google.com/web/fundamentals/getting-started/primers/shadowdom)은 커스텀 이벤트와 라이브러리가 와이어를 교차하지 않도록 보호하는 방법을 제공한다. 이는 기본적으로 커스텀 이벤트가 자체 비공개 영역으로 처리할 수 있는 자체 포함 트리 인 그림자 루트를 작성하여 페이지의 나머지 부분에서 내부 DOM 상태를 가려낸다. 매일같이 다루는 네이티브 엘리먼트 중 많은 부분(input, video, etc)은 그림자 DOM을 사용하여 내부 구조를 캡슐화 한다.
+
+![](https://cdn-images-1.medium.com/max/800/0*Y6T-ArphscSOsDnw.png)
+
+> 이를 보려면 크롬 개발자 도구의 설정으로 이동하여 "Show user agent Shadow DOM"을 선택하면 된다.
+
+커스텀 엘리먼트에 그림자 DOM을 추가하는 것은 매우 쉽다.
+
+```javascript
+class XFoo extends HTMLElement {  
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+  }
+  connectedCallback() {
+    this.shadowRoot.innerHTML = `<p>Hello from x-foo</p>`;
+  }
+}
+window.customElements.define('x-foo', XFoo);
+```
+
+또는 마크업에 `<template>` 엘리먼트를 사용하는 것을 선호하는 경우
+
+```html
+<template id=”x-foo-tmpl”>  
+  <p>Hello from x-foo</p>
+</template>
+
+
+// elsewhere in your JavaScript...
+
+
+class XFoo extends HTMLElement {  
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+  }
+  connectedCallback() {
+    const tmpl = document.querySelector('#x-foo-tmpl');
+    this.shadowRoot.appendChild(tmpl.content.cloneNode(true));
+  }
+}
+window.customElements.define('x-foo', XFoo);
+```
+
+그림자 DOM을 사용하면 엘리먼트가 페이지를 관리하는 모든 프레임워크와 잠재적인 충돌을 피할 수 있으며 추가 보너스로 스타일 스코핑을 무료로 얻을 수 있다!
+
+### 마무리
+
+위에 나열된 패턴은 프레임워크 개발자와의 대화를 기반으로하여 시간이 지남에 따라 목록을 보완하고 추가해야 할 필요가 있다고 생각한다. 웹 컴포넌트의 생태계는 여전히 새롭기 때문에 가능한 나쁜 습관이 불타서 널리 퍼지기 전에 이러한 패턴을 탐구하기에 좋은 시기라고 생각한다. 커스텀 엘리먼트로 개발하는 경우 이러한 패턴을 한번 제공하고 새 웹 컴포넌트 카달로그에서 최종 프로젝트를 공유해야 한다. 또한 몇 가지 의견을 남겨주길 바란다! 감사 :)
+
+...
+
+Addy Osmani, Justin Fagnani-Bell, Jeff Cross, Rob Wormald, Sebastian Markbåge 및 Trey Shugart에게 깊은 감사드린다.
+2016 년 11 월 30 일 [robdodson.me](http://robdodson.me/interoperable-custom-elements/)에서 처음 게시되었다.
