@@ -140,16 +140,14 @@ set checked(val) {
 }
 ```
 
-이렇게 하는 경우 이벤트에 대한 외부 리스너가 있으면 프로퍼티를 업데이트 하는 무한 루프가 발생할 수 있다. 네이티브 엘리먼트를 다시 살펴보면, 
-일부 이벤트가 엘리먼트에 작용할 때만 이벤트가 전달되는 것 처럼 보인다(예: 클릭한 것, 입력한 것, 로드된 것 등). 따라서 `public` 속성이 설정되었을 때 `checked-changed`를 보내지 않고 대신 누군가가 체크박스를 클릭 할 때만 변경한다.
+이렇게 하는 경우 이벤트에 대한 외부 리스너가 있으면 프로퍼티를 업데이트 하는 무한 루프가 발생할 수 있다. 네이티브 엘리먼트를 다시 살펴보면 클릭, 입력, 로드 등의 외부 요소가 작용 할 때만 이벤트가 발생한다. 따라서 공유 속성이 설정되었을 때 `checked-changed`를 보내지 않고 대신 누군가가 체크박스를 클릭 할 때만 변경한다.
 
 Also note that special care should be taken when working with events to prevent leaking too much information to the outside world. In general, don’t bubble events unless they are semantically meaningful. For example, changed is not a very semantically meaningful event, whereas document-opened would be. Non-semantic events can leak up and another element may accidentally handle them. Plus it makes things less explicit. Colocating the event dispatcher, and the element handling it makes relationships easier to grok. By default, custom events won't bubble out of shadow roots without the composed: true flag set, so Custom Elements using Shadow DOM are default encapsulated w/ custom events.
 
-또한 외부 세계에 너무 많은 정보가 유출되지 않도록 이벤트와 협력 할 때는 특별히 주의를 기울여야 한다. **일반적으로 의미론적으로 의미 있는 경우가 아니라면 이벤트를 버블링 하면 안된다**. 예를 들어 변경된 내용은 의미론적으로 의미있는 이벤트가 아니지만 문서가 열리는 이벤트는 의미가 있다. 비의미론적 이벤트가 발생할 수 있고 다른 엘리먼트는 우연히 그것을 처리할 수 있다. 게다가 상황을 덜 명확하게 만든다. 이벤트 관리자를 호출하고 엘리먼트를 다루는 것이 관계를 보다 쉽게 수행할 수 있게 한다.
-기본적으로 커스텀 이벤트는 `compose: true` 플래그가 없는 그림자 루트 밖으로 버블링 되지 않으므로, 그림자 DOM을 사용하는 커스텀 엘리먼트는 기본적으로 커스텀 이벤트로 캡슐화 된다.
+또한 외부 세계에 너무 많은 정보가 유출되지 않도록 이벤트와 협력 할 때는 특별히 주의를 기울여야 한다. **일반적으로 의미론적으로 의미 있는(semantically meaningful) 경우가 아니라면 이벤트를 버블링 하면 안된다**. 예를 들어 변경된 내용은 의미론적으로 의미있는 이벤트가 아니지만 문서가 열리는 이벤트는 의미가 있다. 비의미론적(Non-semantic) 이벤트는 새어나갈 수 가 있고 다른 엘리먼트는 우연히 그것을 처리할 수 있다. 게다가 상황을 덜 명확하게 만든다.
+이벤트 디스패처를 배치하고 엘리먼트를 다루면 쉬운 관계를 만들 수 있다. 기본적으로 커스텀 이벤트는 `compose: true` 플래그가 없는 그림자 루트 밖으로 버블링 되지 않으므로, 그림자 DOM을 사용하는 커스텀 엘리먼트는 기본적으로 커스텀 이벤트로 캡슐화 된다.
 
-In cases where you do need to bubble events, the element that handles the event should probably call event.stopPropagation(). Unless that element also has a good reason for letting the event continue to bubble up.
-이벤트를 버블링해야 하는 경우 이벤트를 처리하는 엘리먼트가 `event.stopPropagation()`을 호출해야 한다. 그 엘리먼트가 버블을 발생시키게 하는 좋은 이유가 없는 한.
+이벤트 버블링이 필요하다면 이벤트를 다루는 엘리먼트가 `event.stopPropagation()`을 호출해야 한다. 그래도좋은 이유가 없는 한 버블링을 발생시키지 않는 것이 좋다.
 
 ### 명령형 API보다는 선언적 API를 선호해야 한다
 
@@ -225,7 +223,7 @@ window.customElements.define('x-foo', XFoo);
 
 ### 마무리
 
-위에 나열된 패턴은 프레임워크 개발자와의 대화를 기반으로하여 시간이 지남에 따라 목록을 보완하고 추가해야 할 필요가 있다고 생각한다. 웹 컴포넌트의 생태계는 여전히 새롭기 때문에 가능한 나쁜 습관이 불타서 널리 퍼지기 전에 이러한 패턴을 탐구하기에 좋은 시기라고 생각한다. 커스텀 엘리먼트로 개발하는 경우 이러한 패턴을 한번 제공하고 새 웹 컴포넌트 카달로그에서 최종 프로젝트를 공유해야 한다. 또한 몇 가지 의견을 남겨주길 바란다! 감사 :)
+위에 나열된 패턴은 프레임워크 개발자와의 대화를 기반으로하여 시간이 지남에 따라 목록을 보완하고 추가해야 할 필요가 있다고 생각한다. 웹 컴포넌트의 생태계는 여전히 새롭기 때문에 가능한 나쁜 습관이 불타서 널리 퍼지기 전에 이러한 패턴을 탐구하기에 좋은 시기라고 생각한다. 커스텀 엘리먼트를 개발하는 경우 이러한 패턴을 한번씩 제공하고 새로운 웹 컴포넌트 카달로그에 완성된 프로젝트를 공유해야 한다. 또한 몇 가지 의견을 남겨주길 바란다! 감사 :)
 
 ...
 
